@@ -63,7 +63,7 @@ extension EditorState {
     ]
 
     var selectedStandardAspectRatioID: String? {
-        guard !isAppIconLayout, !isCustomLayoutMode else { return nil }
+        guard !isAppIconLayout, !isCustomLayoutMode, !isAutoAspectRatio else { return nil }
         return Self.standardAspectPresets.first {
             abs($0.ratio - aspectRatio) < LayoutCenteringDefaults.aspectSelectionTolerance
         }?.id
@@ -83,7 +83,40 @@ extension EditorState {
         recordUndoCheckpoint()
         isAppIconLayout = false
         isCustomLayoutMode = false
+        isAutoAspectRatio = false
         aspectRatio = ratio
+    }
+
+    func setAutoAspectRatio() {
+        guard !isOriginalStyleLayoutLocked else { return }
+        recordUndoCheckpoint()
+        isAppIconLayout = false
+        isCustomLayoutMode = false
+        isAutoAspectRatio = true
+    }
+
+    /// Whether the canvas currently follows the screenshot's shape.
+    var usesAutoAspectRatio: Bool {
+        isAutoAspectRatio && !isAppIconLayout && !isCustomLayoutMode && !isOriginalStyleLayoutLocked && sourceImage != nil
+    }
+
+    /// The largest canvas inside `available` whose padding is equal on all four sides around the screenshot.
+    func autoCanvasSize(fitting available: CGSize) -> CGSize? {
+        guard usesAutoAspectRatio, let image = sourceImage, image.size.width > 0, image.size.height > 0 else { return nil }
+        let ratio = image.size.width / image.size.height
+        let pad = max(canvasPadding, 0)
+        let widthLimited = CGSize(width: available.width, height: max(available.width - 2 * pad, 1) / ratio + 2 * pad)
+        if widthLimited.height <= available.height { return widthLimited }
+        return CGSize(width: max(available.height - 2 * pad, 1) * ratio + 2 * pad, height: available.height)
+    }
+
+    /// Keeps `aspectRatio` (used by the canvas view and the export) in step with the auto canvas.
+    func syncAutoAspectRatio(with size: CGSize) {
+        guard usesAutoAspectRatio, size.width > 1, size.height > 1 else { return }
+        let ratio = size.width / size.height
+        if abs(ratio - aspectRatio) > LayoutCenteringDefaults.aspectSelectionTolerance {
+            aspectRatio = ratio
+        }
     }
 
     func applyAppIconLayoutPreset() {
@@ -91,6 +124,7 @@ extension EditorState {
         recordUndoCheckpoint()
         isAppIconLayout = true
         isCustomLayoutMode = false
+        isAutoAspectRatio = false
         aspectRatio = 1.0
         canvasPadding = LayoutDefaults.canvasPadding
         outerCornerRadius = LayoutDefaults.outerCornerRadius
@@ -108,6 +142,7 @@ extension EditorState {
         recordUndoCheckpoint()
         isAppIconLayout = false
         isCustomLayoutMode = true
+        isAutoAspectRatio = false
         aspectRatio = LayoutDefaults.CustomPreset.aspectRatio
         canvasPadding = LayoutDefaults.CustomPreset.canvasPadding
         outerCornerRadius = LayoutDefaults.CustomPreset.outerCornerRadius
@@ -125,6 +160,7 @@ extension EditorState {
         recordUndoCheckpoint()
         isAppIconLayout = false
         isCustomLayoutMode = true
+        isAutoAspectRatio = false
         self.aspectRatio = max(aspectRatio, LayoutCenteringDefaults.minRenderAspect)
         self.outerCornerRadius = Self.clamp(outerCornerRadius, to: LayoutRanges.outerCornerRadius)
         setStatus(AppStrings.Messages.appliedCustomLayout)

@@ -35,6 +35,8 @@ final class EditorState: ObservableObject {
     @Published var aspectRatio: CGFloat = 16.0 / 10.0 {
         didSet { updateCenteringIndicator() }
     }
+    /// Auto: the canvas takes the screenshot's shape plus an even padding on all sides.
+    @Published var isAutoAspectRatio: Bool = true
     @Published var isAppIconLayout: Bool = false
     @Published var isCustomLayoutMode: Bool = false
     @Published var appIconShape: AppIconShape = .classic

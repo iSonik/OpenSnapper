@@ -30,6 +30,10 @@ extension EditorState {
         editingTextAnnotationID = nil
         annotationTool = .none
         sourceImage = image
+        // Every new screenshot starts in Auto, so the canvas fits its shape.
+        isAutoAspectRatio = true
+        isAppIconLayout = false
+        isCustomLayoutMode = false
         centeringEnabled = centeringEligible
         if centeringEligible, let subjectCenter {
             detectedSubjectCenterX = subjectCenter.x

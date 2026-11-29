@@ -316,6 +316,21 @@ private struct ControlsRatioButton: View {
     }
 }
 
+private struct ControlsAutoRatioButton: View {
+    @EnvironmentObject private var editor: EditorState
+
+    var body: some View {
+        Button {
+            editor.setAutoAspectRatio()
+        } label: {
+            Text("Auto")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(editor.isAutoAspectRatio && !editor.isAppIconLayout && !editor.isCustomLayoutMode ? .accentColor : .gray.opacity(0.45))
+    }
+}
+
 private struct ControlsAppIconRatioButton: View {
     @EnvironmentObject private var editor: EditorState
 
@@ -910,12 +925,6 @@ struct ControlsLayoutSection: View {
                         range: EditorState.LayoutRanges.zoom,
                         valueText: String(format: "%.2fx", editor.imageScale)
                     )
-                    ControlsSliderRow(
-                        label: AppStrings.Controls.outerRadius,
-                        value: $editor.outerCornerRadius,
-                        range: EditorState.LayoutRanges.outerCornerRadius,
-                        valueText: nil
-                    )
                     ControlsFullWidthButton(title: AppStrings.Controls.resetLayout) {
                         editor.resetLayoutAdjustments()
                     }
@@ -933,6 +942,7 @@ struct ControlsLayoutSection: View {
                         alignment: .leading,
                         spacing: ratioGridSpacing
                     ) {
+                        ControlsAutoRatioButton()
                         ForEach(EditorState.standardAspectPresets) { preset in
                             ControlsRatioButton(
                                 label: preset.title,

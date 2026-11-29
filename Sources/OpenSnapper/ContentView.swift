@@ -82,6 +82,10 @@ struct ContentView: View {
                             CanvasView()
                                 .frame(width: canvasRect.width, height: canvasRect.height)
                                 .position(x: canvasRect.midX, y: canvasRect.midY)
+                                .onAppear { editor.syncAutoAspectRatio(with: canvasRect.size) }
+                                .onChange(of: canvasRect.size) { size in
+                                    editor.syncAutoAspectRatio(with: size)
+                                }
 
                             if editor.hasImage {
                                 Slider(
@@ -197,8 +201,9 @@ struct ContentView: View {
         let inset: CGFloat = 28
         let availableWidth = max(1, size.width - (inset * 2))
         let availableHeight = max(1, size.height - (inset * 2))
-        let aspect = activeCanvasAspect
-        let fitted = fittedSize(width: availableWidth, height: availableHeight, aspect: aspect)
+        let available = CGSize(width: availableWidth, height: availableHeight)
+        let fitted = editor.autoCanvasSize(fitting: available)
+            ?? fittedSize(width: availableWidth, height: availableHeight, aspect: activeCanvasAspect)
 
         let originX = (size.width - fitted.width) / 2
         let originY = (size.height - fitted.height) / 2
