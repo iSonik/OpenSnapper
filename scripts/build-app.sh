@@ -77,7 +77,11 @@ ${ICON_PLIST_BLOCK}
 </plist>
 PLIST
 
-codesign --force --deep --sign - "$APP_DIR"
+# A stable identity keeps macOS permissions (Screen Recording) across rebuilds; ad-hoc signing
+# makes every build look like a new app. Falls back to ad-hoc when no Apple Development identity exists.
+SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 -o '"Apple Development: [^"]*"' | tr -d '"' || true)}"
+codesign --force --deep --sign "${SIGN_IDENTITY:--}" "$APP_DIR"
+echo "Signed with: ${SIGN_IDENTITY:-ad-hoc}"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP_DIR" >/dev/null 2>&1 || true
 
 echo "Built: $APP_DIR"
