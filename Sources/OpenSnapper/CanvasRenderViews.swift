@@ -67,7 +67,7 @@ struct ExportCanvasView: View {
 
     private var activeImageCornerRadius: CGFloat {
         if editor.isOriginalStyleLayoutLocked {
-            return max(editor.outerCornerRadius, 0)
+            return 0
         }
         return max(editor.imageCornerRadius, 0)
     }
@@ -1123,6 +1123,8 @@ private struct CanvasOuterClipModifier: ViewModifier {
     func body(content: Content) -> some View {
         if editor.isAppIconLayout {
             content.clipShape(editor.canvasClipShape)
+        } else if editor.isOriginalStyleLayoutLocked {
+            content.clipShape(Rectangle())
         } else {
             content.clipShape(RoundedRectangle(cornerRadius: editor.outerCornerRadius, style: .continuous))
         }
