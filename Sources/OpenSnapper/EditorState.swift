@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor
 final class EditorState: ObservableObject {
     @Published var sourceImage: NSImage?
-    @Published var backgroundStyle: BackgroundStyle = .aurora {
+    @Published var backgroundStyle: BackgroundStyle = .original {
         didSet {
             if backgroundStyle == .original {
                 applyOriginalLayoutLock()
